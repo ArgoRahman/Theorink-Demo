@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theorink · Try a worksheet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:4vh 5%;max-width:1140px;background:#f4f4ec;color:#173b34;font:17px/1.5 system-ui}
+header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #ccd4c9;padding-bottom:14px}
+strong{font:bold 29px Georgia;letter-spacing:-1px}
+small{font: bold 12px system-ui;text-transform:uppercase;letter-spacing:1.6px}
+h1{font:normal clamp(38px,5vw,64px)/1.05 Georgia;letter-spacing:-.04em;margin:36px 0 12px}
+p{max-width:710px;margin:0 0 22px}
+main{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+article,aside{border-radius:18px;overflow:hidden}
+article{background:white;border:1px solid #d9ddd5}
+nav{padding:12px;border-bottom:1px solid #ddd}
+button{background:white;border:1px solid #bdcbc2;color:inherit;border-radius:24px;padding:10px 16px;font:bold 15px system-ui;cursor:pointer}
+button:hover{border-color:#173b34}
+[aria-pressed=true],#more{background:#16493e;color:white}
+button:disabled{opacity:.5;cursor:default}
+svg{display:block;width:100%;touch-action:none;cursor:crosshair;user-select:none}
+aside{background:#dceadf;padding:26px}
+h2{font:normal 30px Georgia;margin:16px 0}
+aside button{margin-bottom:8px}
+footer{font-size:14px;margin-top:18px}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:12px}aside{padding:18px}h1{margin-top:20px}button{padding:9px 12px}}
+</style>
+<header><strong>✎ Theorink</strong><small>Interactive demo</small></header>
+<h1>Stuck on one step?</h1>
+<p>Theorink is an iPad notebook for math, physics and chemistry. Write on a class PDF with Apple Pencil and ask for a hint right where you’re working.</p>
+<main>
+<article>
+<nav aria-label="Worksheet tools">
+<button id="pen" aria-pressed="true">Pen</button>
+<button id="ask" aria-pressed="false">Ask</button>
+<button id="undo" disabled>Undo</button>
+</nav>
+<svg viewBox="0 0 600 350" aria-label="Algebra worksheet. Solve 3(x + 2) = 21 for x.">
+<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.3" fill="#cedbd6"/></pattern></defs>
+<rect y="140" width="600" height="210" fill="url(#dots)"/>
+<g fill="#173b34"><text x="30" y="45" font-size="23">01 / Solve for x</text>
+<text x="30" y="106" font-family="Georgia" font-size="44">3(x + 2) = 21</text></g>
+<g id="ink" stroke="#2856bb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"></g>
+<rect id="box" rx="6" fill="#f5bb3433" stroke="#ad6800" stroke-width="2" stroke-dasharray="7 4"/>
+</svg>
+</article>
+<aside>
+<small>Algebra · Guided practice</small>
+<div aria-live="polite">
+<h2 id="heading">Try the pen</h2>
+<p id="tip">Write a first step on the dots with your mouse, finger or stylus. Then choose Ask and drag a box around the part you’re unsure of.</p>
+</div>
+<button id="more">Show first hint</button>
+<button id="check">Self-check</button>
+</aside>
+</main>
+<footer>This example uses scripted hints for one equation. It can’t read your handwriting. Your marks stay in this tab and disappear on refresh.</footer>
+<script>
+const get = id => document.getElementById(id)
+const sheet = document.querySelector('svg')
+const ink = get('ink'), box = get('box')
+const hints = [
+  ['Start outside the brackets', 'The 3 multiplies everything in parentheses. What operation would undo that on both sides?'],
+  ['One operation left', 'Divide both sides by 3 to get x + 2 = 7. How can you get x alone?'],
+  ['Check your answer', 'Put your value for x back inside the parentheses. Add 2, then multiply by 3. Do you get 21?']
+]
+function show(i) {
+  get('heading').textContent = hints[i][0]
+  get('tip').textContent = hints[i][1]
+  get('more').textContent = i === 0 ? 'More help' : 'Show first hint'
+  get('more').onclick = () => show(i === 0 ? 1 : 0)
+}
+get('more').onclick = () => show(0)
+get('check').onclick = () => show(2)
+let asking = false, drag
+function mode(value) {
+  asking = value
+  get('pen').setAttribute('aria-pressed', !value)
+  get('ask').setAttribute('aria-pressed', value)
+  if (value) {
+    get('heading').textContent = 'Select a step'
+    get('tip').textContent = 'Drag across the equation or your notes to mark a step and see the first hint.'
+  } else if (get('heading').textContent === 'Select a step') {
+    get('heading').textContent = 'Keep writing'
+    get('tip').textContent = 'Choose Ask whenever you need a hint.'
+  }
+}
+get('ask').onclick = () => mode(true)
+get('pen').onclick = () => mode(false)
+get('undo').onclick = () => {
+  ink.lastChild?.remove()
+  get('undo').disabled = !ink.lastChild
+}
+function point(e) {
+  return new DOMPoint(e.clientX,e.clientY).matrixTransform(sheet.getScreenCTM().inverse())
+}
+sheet.onpointerdown = e => {
+  if (drag || e.button !== 0) return
+  sheet.setPointerCapture(e.pointerId)
+  const {x,y} = point(e)
+  drag = {x,y,id:e.pointerId,select:asking}
+  if (asking) {
+    box.setAttribute('width',0)
+  } else {
+    drag.path = document.createElementNS(sheet.namespaceURI,'path')
+    drag.path.setAttribute('d','M'+x+' '+y+'l.01 0')
+    ink.append(drag.path)
+    get('undo').disabled = false
+  }
+}
+sheet.onpointermove = e => {
+  if (drag?.id !== e.pointerId) return
+  const {x,y} = point(e)
+  if (drag.select) {
+    box.setAttribute('x',Math.min(x,drag.x))
+    box.setAttribute('y',Math.min(y,drag.y))
+    box.setAttribute('width',Math.abs(x-drag.x))
+    box.setAttribute('height',Math.abs(y-drag.y))
+  } else {
+    drag.path.setAttribute('d',drag.path.getAttribute('d')+'L'+x+' '+y)
+  }
+}
+sheet.onpointerup = e => {
+  if (drag?.id !== e.pointerId) return
+  sheet.onpointermove(e)
+  if (drag.select && box.getBBox().width > 3 && box.getBBox().height > 3) {
+    mode(false)
+    show(0)
+  }
+  drag = null
+}
+sheet.onpointercancel = e => { if (drag?.id === e.pointerId) drag = null }
+</script>
+</html>
