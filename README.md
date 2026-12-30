@@ -1,12 +1,14 @@
 # Theorink
 
-Theorink is an iPad notebook for students who work through math, physics and chemistry by hand. Open a class PDF, write on it with Apple Pencil, and use the space beside the page for scratch work.
+We’re building Theorink, an AI-native iPad notebook for engineers, scientists, mathematicians and students across STEM. It starts with the everyday things you do in a notes app, like sketching with Apple Pencil, jotting down ideas and marking up PDFs.
 
-Imagine you’re halfway through a physics problem. You’ve drawn the forces, but you’re unsure which direction one arrow should point. In Theorink, you can select that part of the page, get a hint and keep drawing with the question still in view.
+## What we’re working on
 
-## What we're building toward
+- **Talk through a design.** Record a discussion with permission and turn scattered observations into organized notes, engineering diagrams and flowcharts.
+- **Explore an idea in code.** Bring selected notes into your terminal and use them to draft pseudocode and test cases.
+- **Work through a problem.** Point to a step in a homework packet and get one hint at a time, with space to try the next step yourself.
 
-We want students to get just enough help to take the next step themselves. That means keeping the original problem, handwritten attempts and guidance together, so a quick question doesn’t turn into a round of screenshots and app switching.
+These are planned features. [Read the roadmap](ROADMAP.md) for examples of how we want them to work.
 
 ## Try a one-minute worksheet
 
