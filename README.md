@@ -1,8 +1,8 @@
 # Theorink
 
-We’re building Theorink, an AI-native iPad notebook for engineers, scientists, mathematicians and students across STEM. It starts with the everyday things you do in a notes app, like sketching with Apple Pencil, jotting down ideas and marking up PDFs.
+I'm building Theorink, an AI-native iPad notebook for engineers, scientists, mathematicians and students across STEM. It starts with the everyday things you do in a notes app, like sketching with Apple Pencil, jotting down ideas and marking up PDFs.
 
-## What we’re working on
+## What I'm working on
 
 - **Talk through a design.** Record a discussion with permission and turn scattered observations into organized notes, engineering diagrams and flowcharts.
 - **Explore an idea in code.** Bring selected notes into your terminal and use them to draft pseudocode and test cases.
